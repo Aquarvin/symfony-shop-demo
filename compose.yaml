@@ -15,6 +15,23 @@ services:
         condition: service_healthy
       rabbitmq:
         condition: service_started
+  worker:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      args:
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
+    container_name: symfony_demo_worker
+    command: php bin/console messenger:consume async -vv
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      database:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_started
+    restart: unless-stopped
 
   nginx:
     image: nginx:1.27-alpine
