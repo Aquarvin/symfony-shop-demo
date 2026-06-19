@@ -13,6 +13,8 @@ use App\Message\ProcessPaymentMessage;
 use App\Repository\ProductRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Messenger\MessageBusInterface;
+use App\Repository\OrderRepository;
+use App\Exception\OrderNotFoundException;
 
 class OrderService
 {
@@ -20,6 +22,7 @@ class OrderService
         private readonly ProductRepository $productRepository,
         private readonly EntityManagerInterface $entityManager,
         private readonly MessageBusInterface $messageBus,
+        private readonly OrderRepository $orderRepository,
     ) {
     }
 
@@ -59,6 +62,24 @@ class OrderService
         $this->entityManager->flush();
 
         $this->messageBus->dispatch(new ProcessPaymentMessage($order->getId()));
+
+        return $order;
+    }
+
+    public function applyPaymentResult(int $orderId, string $paymentStatus): Order
+    {
+        $order = $this->orderRepository->find($orderId);
+
+        if (!$order) {
+            throw new OrderNotFoundException($orderId);
+        }
+
+        if (in_array($order->getStatus(), [OrderStatus::Paid, OrderStatus::Cancelled], true)) {
+            return $order;
+        }
+
+        $order->setStatus($paymentStatus === 'paid' ? OrderStatus::Paid : OrderStatus::Cancelled);
+        $this->entityManager->flush();
 
         return $order;
     }

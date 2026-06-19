@@ -15,6 +15,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Serializer\SerializerInterface;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
+use App\Repository\OrderRepository;
 
 #[Route('/api/orders')]
 class OrderController extends AbstractController
@@ -23,6 +24,7 @@ class OrderController extends AbstractController
         private readonly SerializerInterface $serializer,
         private readonly ValidatorInterface $validator,
         private readonly OrderService $orderService,
+        private readonly OrderRepository $orderRepository,
     ) {
     }
 
@@ -53,5 +55,18 @@ class OrderController extends AbstractController
         }
 
         return $this->json($order, Response::HTTP_CREATED);
+    }
+
+    #[Route('/{id}', name: 'order_show', methods: ['GET'])]
+    #[IsGranted('IS_AUTHENTICATED_FULLY')]
+    public function show(int $id): JsonResponse
+    {
+        $order = $this->orderRepository->find($id);
+
+        if (!$order) {
+            return $this->json(['error' => 'Order not found'], Response::HTTP_NOT_FOUND);
+        }
+
+        return $this->json($order);
     }
 }
