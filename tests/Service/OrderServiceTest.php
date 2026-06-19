@@ -15,14 +15,15 @@ use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Envelope;
+use PHPUnit\Framework\MockObject\Stub;
 
 class OrderServiceTest extends TestCase
 {
-    private ProductRepository $productRepository;
-    private EntityManagerInterface $entityManager;
-    private MessageBusInterface $messageBus;
+    private ProductRepository&Stub $productRepository;
+    private OrderRepository&Stub $orderRepository;
+    private EntityManagerInterface&Stub $entityManager;
+    private MessageBusInterface&Stub $messageBus;
     private OrderService $orderService;
-    private OrderRepository $orderRepository;
 
     protected function setUp(): void
     {
