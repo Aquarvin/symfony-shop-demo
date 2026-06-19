@@ -9,14 +9,17 @@ use App\Entity\OrderItem;
 use App\Enum\OrderStatus;
 use App\Exception\InsufficientStockException;
 use App\Exception\ProductNotFoundException;
+use App\Message\ProcessPaymentMessage;
 use App\Repository\ProductRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Messenger\MessageBusInterface;
 
 class OrderService
 {
     public function __construct(
         private readonly ProductRepository $productRepository,
         private readonly EntityManagerInterface $entityManager,
+        private readonly MessageBusInterface $messageBus,
     ) {
     }
 
@@ -54,6 +57,8 @@ class OrderService
 
         $this->entityManager->persist($order);
         $this->entityManager->flush();
+
+        $this->messageBus->dispatch(new ProcessPaymentMessage($order->getId()));
 
         return $order;
     }

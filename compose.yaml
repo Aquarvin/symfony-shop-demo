@@ -4,12 +4,17 @@ services:
     build:
       context: .
       dockerfile: docker/php/Dockerfile
+      args:
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
     container_name: symfony_demo_php
     volumes:
       - .:/var/www/html
     depends_on:
       database:
         condition: service_healthy
+      rabbitmq:
+        condition: service_started
 
   nginx:
     image: nginx:1.27-alpine
@@ -39,6 +44,15 @@ services:
       # You may use a bind-mounted host directory instead, so that it is harder to accidentally remove the volume and lose all your data!
       # - ./docker/db/data:/var/lib/postgresql/data:rw
 ###< doctrine/doctrine-bundle ###
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    container_name: symfony_demo_rabbitmq
+    ports:
+      - "15673:15672"
+      - "5673:5672"
+    environment:
+      RABBITMQ_DEFAULT_USER: app
+      RABBITMQ_DEFAULT_PASS: app
 
 volumes:
 ###> doctrine/doctrine-bundle ###
